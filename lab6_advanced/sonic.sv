@@ -64,6 +64,17 @@ module trig_signal(
         end
 
         // TODO: set <next_trig> to let the sensor work properly
+        // ========================Lizard========================
+        // 1. Trigger 訊號產生邏輯 (10us High Pulse / 每 100ms 觸發一次)
+        // ========================Lizard========================
+        // 系統時脈為 100MHz (每 1 個 cycle = 10ns)
+        // 10us = 10,000ns = 1,000 個 clock cycles (count = 0 ~ 999)
+        // 每隔 100ms (count = 0 ~ 9,999,999) 觸發一次，符合 HC-SR04 規格書建議的 > 60ms 間隔
+        if (count < 24'd1000) begin
+            next_trig = 1'b1;
+        end else begin
+            next_trig = 1'b0;
+        end
     end
 endmodule
 
@@ -126,4 +137,18 @@ module pos_counter(
     end
 
     // TODO: trace the code and calculate the distance, output it to <distance_count>
+    // ========================Lizard========================
+    // 2. 距離換算邏輯 (echo 高電位時間 us -> 距離 cm)
+    // ========================Lizard========================
+    // 物理公式：距離(cm) = (往返時間 us / 2) * 聲速 (0.034 cm/us) = distance_register * 0.017
+    // 為了避免硬體除法器耗費大量 LUT 且拉長關鍵路徑，這裡改用定點數乘法 + 右移 16 位元：
+    //   1115 / 65536 = 0.0170135 ≈ 0.017 (誤差 < 0.08%)
+    // 範例驗證：
+    //   實際 20 cm -> echo 約 1176 us -> (1176 * 1115) >> 16 = 20 cm
+    //   實際 30 cm -> echo 約 1765 us -> (1765 * 1115) >> 16 = 30 cm
+    logic [31:0] dist_calc;
+    always_comb begin
+        dist_calc      = ({12'd0, distance_register} * 32'd1115) >> 16;
+        distance_count = dist_calc[19:0];
+    end
 endmodule

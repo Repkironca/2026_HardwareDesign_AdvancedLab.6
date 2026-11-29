@@ -1,1 +1,5 @@
 *.pdf
+project_1/
+*.jou
+*.log
+.Xil/
