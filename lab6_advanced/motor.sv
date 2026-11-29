@@ -53,16 +53,16 @@ module motor(
     //    詳細調參方式請見 Lab.6/TUNING_GUIDE.md
     // ========================Lizard========================
     // [可調參數 #2] 直線巡航速度 (建議起始 880 ≈ 86%，追求極速可調至 950~1020)
-    localparam logic [9:0] DUTY_STRAIGHT      = 10'd820;
+    localparam logic [9:0] DUTY_STRAIGHT      = 10'd780;
 
     // [可調參數 #3, #4] 微彎差速 (維持高速的關鍵：外側幾乎不減速，內側適度降速)
     localparam logic [9:0] DUTY_SLIGHT_OUTER  = 10'd820; // 微彎外側輪 (~84%)
-    localparam logic [9:0] DUTY_SLIGHT_INNER  = 10'd630; // 微彎內側輪 (~51%)
+    localparam logic [9:0] DUTY_SLIGHT_INNER  = 10'd560; // 微彎內側輪 (~51%)
 
     // [可調參數 #5, #6, #7] 急彎設定 (專為雙凹字形內折彎設計)
     localparam logic       HARD_TURN_REVERSE  = 1'b0;    // 1 = 急彎時內側輪反轉(過彎極快)；0 = 內側輪低速正轉(較平順)
-    localparam logic [9:0] DUTY_HARD_OUTER    = 10'd820; // 急彎外側輪 (~80%)
-    localparam logic [9:0] DUTY_HARD_INNER    = 10'd100; // 急彎內側輪 (~54%，搭配 HARD_TURN_REVERSE 使用)
+    localparam logic [9:0] DUTY_HARD_OUTER    = 10'd880; // 急彎外側輪 (~80%)
+    localparam logic [9:0] DUTY_HARD_INNER    = 10'd360; // 急彎內側輪 (~54%，搭配 HARD_TURN_REVERSE 使用)
 
     // [可調參數 #8, #9] 脫軌原地旋轉尋線速度 (不宜過快，否則掃過黑線會直接飛過去)
     localparam logic [9:0] DUTY_RECOVER_OUTER = 10'd600; // 尋線正轉輪 (~70%)
